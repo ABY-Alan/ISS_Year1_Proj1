@@ -1,19 +1,85 @@
 
-from flask import Flask, render_template_string, request, redirect, url_for, session, render_template
-import sqlite3
+import os
+from flask import Flask, render_template_string, request, redirect, url_for, session, render_template, jsonify
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, text
+from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.exc import IntegrityError
+from contextlib import contextmanager
 import socket
 import subprocess
 import threading
+import time
+from werkzeug.serving import make_server
+import signal
 
-from flask import jsonify
-from QA_Agent import answer_query
 
 app = Flask(__name__)
 app.secret_key = "my_secret_key"
 
-conn = sqlite3.connect("user_data/users.db")
-cursor = conn.cursor()
+# ----------------------------------------- 管理数据库 · 开始 -----------------------------------------
 
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://postgres:ncbSXULjdVHgYtvjFdUUOtBtJaBLEERe@interchange.proxy.rlwy.net:41719/railway"
+)
+# 修复连接字符串格式
+if DATABASE_URL and DATABASE_URL.startswith('postgres://'):
+    DATABASE_URL = DATABASE_URL.replace('postgres://', 'postgresql://', 1)
+
+# 创建数据库引擎
+engine = create_engine(DATABASE_URL, echo=True)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+# 定义 User 模型
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(50), unique=True, index=True, nullable=False)
+    password = Column(String(100), nullable=False)
+    is_admin = Column(Boolean, default=False)
+
+    def __repr__(self):
+        return f"<User(id={self.id}, username={self.username}, is_admin={self.is_admin})>"
+
+# 初始化数据库表
+def init_db():
+    Base.metadata.create_all(bind=engine)
+    print("✅ 数据库表创建成功！")
+
+# 数据库会话管理
+@contextmanager
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
+    finally:
+        db.close()
+
+def test_connection():
+    try:
+        with engine.connect() as conn:
+            result = conn.execute(text("SELECT 1"))
+            print("✅ 数据库连接成功:", result.scalar())
+    except Exception as e:
+        print("❌ 数据库连接失败:", e)
+
+test_connection()
+# ----------------------------------------- 管理数据库 · 结束 -----------------------------------------
+
+
+# ----------------------------------------- 加入推理模型 · 开始 -----------------------------------------
+from QA_Agent import answer_query
+# ----------------------------------------- 加入推理模型 · 结束 -----------------------------------------
+
+
+
+# ----------------------------------------- 设置页面路由 · 开始 -----------------------------------------
 @app.route("/qa_page")
 def qa_page():
     return render_template("QA_Agent.html")
@@ -26,57 +92,52 @@ def qa():
     return jsonify({
         "question": question,
         "answer": ans,
-        "provenance": prov  # 直接返回对象
+        "provenance": prov
     })
-
 
 @app.route("/")
 def home():
     return render_template("Home_Page.html")
-
 
 @app.route("/users")
 def list_users():
     with open("templates/UserList_Page.html", "r", encoding="utf-8") as f:
         content = f.read()
         
-    if "username" not in session or session.get("is_admin") != 1:
-        return render_template_string("no_permission.html")
+    if "username" not in session or not session.get("is_admin", False):
+        return render_template("no_permission.html")
 
-    conn = sqlite3.connect("user_data/users.db")
-    cursor = conn.cursor()
-    cursor.execute("SELECT username, is_admin, password FROM users")
-    all_users = cursor.fetchall()
-    conn.close()
-    
-    return render_template_string(content, all_users=all_users)
+    with get_db() as db:
+        all_users = db.query(User).all()
+        all_users_data = [
+            {"username": u.username, "is_admin": u.is_admin, "password": u.password} 
+            for u in all_users
+        ] 
+    return render_template_string(content, all_users=all_users_data)
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    with open("templates/Login_Page.html", "r", encoding="utf-8") as f:
-        content = f.read()
-        
-    with open("templates/Wrong_Password.html", "r", encoding="utf-8") as f:
-        content_wp = f.read()   
-
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
 
-        conn = sqlite3.connect("user_data/users.db")
-        cursor = conn.cursor()
-        cursor.execute("SELECT username, is_admin FROM users WHERE username=? AND password=?", (username, password))
-        user = cursor.fetchone()
-        conn.close()
+        with get_db() as db:
+            user = db.query(User).filter(
+                User.username == username,
+                User.password == password
+            ).first()
+            
+            if user:
+                # 立即读取属性，避免 DetachedInstanceError
+                session["username"] = user.username
+                session["is_admin"] = user.is_admin
+                return redirect(url_for("home"))
+        
+        # 用户不存在或密码错误
+        return render_template("Wrong_Password.html")
 
-        if user:
-            session["username"] = user[0]
-            session["is_admin"] = user[1]   # 保存管理员标记
-            return redirect(url_for("home"))
-        else:
-            # return "用户名或密码错误！<a href='/login'>重试</a>"
-            return render_template_string(content_wp)
-    return render_template_string(content)
+    return render_template("Login_Page.html")
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -88,17 +149,14 @@ def register():
         username = request.form["username"]
         password = request.form["password"]
 
-        conn = sqlite3.connect("user_data/users.db")
-        cursor = conn.cursor()
         try:
-            cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, password))
-            conn.commit()
-        except sqlite3.IntegrityError:
+            with get_db() as db:
+                new_user = User(username=username, password=password, is_admin=False)
+                db.add(new_user)
+            return redirect(url_for("login"))
+        except IntegrityError:
+            db.rollback()
             return "用户名已存在！<a href='/register'>重试</a>"
-        finally:
-            conn.close()
-
-        return redirect(url_for("login"))
     
     return render_template_string(content)
 
@@ -109,29 +167,25 @@ def delete_account():
 
     username = session["username"]
 
-    # 从数据库删除该用户
-    conn = sqlite3.connect("user_data/users.db")
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM users WHERE username=?", (username,))
-    conn.commit()
-    conn.close()
+    with get_db() as db:
+        user = db.query(User).filter(User.username == username).first()
+        if user:
+            db.delete(user)
+            db.commit()
 
     # 删除 session
     session.pop("username", None)
-
     return "账号已删除！ <a href='/register'>重新注册</a>"
 
 @app.route("/logout")
 def logout():
     session.pop("username", None)
+    session.pop("is_admin", None)
     return redirect(url_for("home"))
+# ----------------------------------------- 设置页面路由 · 结束 -----------------------------------------
 
 
-import time
-from werkzeug.serving import make_server
-import socket
-import signal
-
+# ----------------------------------------- 启动服务器 · 开始 -----------------------------------------
 def start_flask_server(port,stop_event):
     server = make_server("0.0.0.0", port, app)
     server_thread = threading.Thread(target=server.serve_forever)
@@ -147,15 +201,13 @@ def start_flask_server(port,stop_event):
         server_thread.join()
         print("Flask terminated.")
 
-
-# ---------- 查找可用端口 ----------
 def find_free_port(start=8000, end=9000):
     # port = 8000
     for port in range(start, end):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             try:
                 s.bind(('127.0.0.1', port))
-                print('127.0.0.1:'+ str(port))
+                print(f"✅ Found free port: {port}")
                 return port
             except OSError:
                 # Port is already in use, try the next one
@@ -175,6 +227,4 @@ if __name__ == "__main__":
         print("\n用户中断，停止所有服务...")
         stop_event.set()
         flask_thread.join()
-    
-
-        
+# ----------------------------------------- 启动服务器 · 结束 -----------------------------------------

@@ -1,0 +1,72 @@
+[
+  {
+    "file_id": "agbd_2021",
+    "file_type": "tif",
+    "path": "D:\\pythonproject\\output_data_GEE\\AGBD_2021.tif",
+    "year": 2021,
+    "summary_text": "AGBD map for 2021. Use to compute per-pixel Mg/ha. Derived from embeddings + GEDI L4A."
+  },
+  {
+    "file_id": "zonal_2021",
+    "file_type": "csv",
+    "path": "D:\\pythonproject\\output_data_GEE\\zonal_stats_2021.csv",
+    "year": 2021,
+    "summary_text": "Zonal stats per admin for 2021 (total_agb_Mg, mean_agbd_Mg_ha, area_ha, std)."
+  },
+  {
+    "file_id": "hotspots_2021",
+    "file_type": "geojson",
+    "path": "D:\\pythonproject\\output_data_GEE\\hotspots_2021.geojson",
+    "year": 2021,
+    "summary_text": "Hotspot polygons for 2021 (polygons with mean_agbd_Mg_ha, total_agb_Mg, area_ha)."
+  },
+  {
+    "file_id": "agbd_2022",
+    "file_type": "tif",
+    "path": "D:\\pythonproject\\output_data_GEE\\AGBD_2022.tif",
+    "year": 2022,
+    "summary_text": "AGBD map for 2022. Use to compute per-pixel Mg/ha. Derived from embeddings + GEDI L4A."
+  },
+  {
+    "file_id": "zonal_2022",
+    "file_type": "csv",
+    "path": "D:\\pythonproject\\output_data_GEE\\zonal_stats_2022.csv",
+    "year": 2022,
+    "summary_text": "Zonal stats per admin for 2022 (total_agb_Mg, mean_agbd_Mg_ha, area_ha, std)."
+  },
+  {
+    "file_id": "hotspots_2022",
+    "file_type": "geojson",
+    "path": "D:\\pythonproject\\output_data_GEE\\hotspots_2022.geojson",
+    "year": 2022,
+    "summary_text": "Hotspot polygons for 2022 (polygons with mean_agbd_Mg_ha, total_agb_Mg, area_ha)."
+  },
+  {
+    "file_id": "agbd_2023",
+    "file_type": "tif",
+    "path": "D:\\pythonproject\\output_data_GEE\\AGBD_2023.tif",
+    "year": 2023,
+    "summary_text": "AGBD map for 2023. Use to compute per-pixel Mg/ha. Derived from embeddings + GEDI L4A."
+  },
+  {
+    "file_id": "zonal_2023",
+    "file_type": "csv",
+    "path": "D:\\pythonproject\\output_data_GEE\\zonal_stats_2023.csv",
+    "year": 2023,
+    "summary_text": "Zonal stats per admin for 2023 (total_agb_Mg, mean_agbd_Mg_ha, area_ha, std)."
+  },
+  {
+    "file_id": "hotspots_2023",
+    "file_type": "geojson",
+    "path": "D:\\pythonproject\\output_data_GEE\\hotspots_2023.geojson",
+    "year": 2023,
+    "summary_text": "Hotspot polygons for 2023 (polygons with mean_agbd_Mg_ha, total_agb_Mg, area_ha)."
+  },
+  {
+    "file_id": "provenance",
+    "file_type": "csv",
+    "path": "D:\\pythonproject\\output_data_GEE\\model_provenance.csv",
+    "year": null,
+    "summary_text": "Model provenance and metrics"
+  }
+]

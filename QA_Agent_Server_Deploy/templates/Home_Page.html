@@ -1,0 +1,220 @@
+{% extends "base_1.html" %}
+{% block content %}
+
+<!-- 左下角管理员入口 -->
+{% if session.get("username") and session.get("is_admin") == 1 %}
+<button id="admin-btn" class="floating-btn left" onclick=" location.href='/users'">
+    User List
+</button>
+{% endif %}
+
+{% if session.get("username") %}
+<button id="user-btn" class="floating-btn right">{{ session.get("username") }}</button>
+<div id="user-panel" class="floating-panel right">
+    {% if session.is_admin == 1 %}
+    <h2 class="Title_User_Info text-center mt-5">管理员系统</h2>
+    <h5>用户信息</h5>
+    <p>用户名: {{ session.get("username") }}</p>
+    <p>欢迎您，尊贵的管理员</p>
+    <hr>
+    <a href="{{ url_for('logout') }}" class="btn btn-secondary w-100 mb-2">退出登录</a>
+    <form action="{{ url_for('delete_account') }}" method="post">
+        <button type="submit" class="btn btn-danger w-100">注销账户</button>
+    </form>
+    {% else %}
+    <h2 class="Title_User_Info text-center mt-5">欢迎来到系统</h2>
+    <h5>用户信息</h5>
+    <p>用户名: {{ session.get("username") }}</p>
+
+    <hr>
+    <a href="{{ url_for('logout') }}" class="btn btn-secondary w-100 mb-2">退出登录</a>
+    <form action="{{ url_for('delete_account') }}" method="post">
+        <button type="submit" class="btn btn-danger w-100">注销账户</button>
+    </form>
+    {% endif %}
+</div>
+<!-- 这里是问答模块按钮 -->
+<div id="main-display">
+    <button class="btn btn-primary" onclick="location.href='/qa_page'">
+        进入 AI 问答模块
+    </button>
+</div>
+{% else %}
+<!-- 未登录：直接跳转登录页面 -->
+<div class="non_login_wrapper">
+    <div class="container">
+        <h2 class="non_login_title text-center mt-5">Welcome to Our AI World</h2>
+
+        <button class="user_btn" onclick="location.href='/login'">登录</button>
+        <button class="user_btn" onclick="location.href='/register'">注册</button>
+    </div>
+</div>
+
+{% endif %}
+
+
+<style>
+    .non_login_wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        height: 100vh;
+        width: 100vw;
+
+        z-index: 9999;
+    }
+
+
+    .non_login_wrapper .non_login_title {
+        font-family: 'Alex Brush', cursive;
+        font-size: 40px;
+    }
+
+    .container {
+        background-color: #fff;
+        border-radius: 15px;
+        padding: 2rem;
+        width: 300px;
+        text-align: center;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .container .user_btn {
+        width: 100%;
+        padding: 0.6rem;
+        margin-top: 1rem;
+        border-radius: 5px;
+        background-color: #0d6efd;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease;
+    }
+
+    .container .user_btn:hover {
+        background-color: #0b5ed7;
+    }
+</style>
+
+<style>
+    /* 中间显示区域 */
+    #main-display {
+        margin: 0 auto;
+        text-align: center;
+        padding-top: 150px;
+    }
+</style>
+
+<style>
+    .Title_User_Info {
+        font-size: 24px;
+        font-family: "SimHei", "Heiti SC", "Microsoft YaHei", sans-serif;
+        font-weight: bold;
+    }
+</style>
+
+<style>
+    /* 浮动按钮样式 */
+    .floating-btn {
+        position: fixed;
+        bottom: 20px;
+        width: 45px;
+        height: 45px;
+        font-size: 13px;
+        border-radius: 50%;
+        border: none;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 9999;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .floating-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .floating-btn.left {
+        left: 20px;
+        background-color: #0d6efd;
+    }
+
+    .floating-btn.right {
+        right: 20px;
+        background-color: #198754;
+    }
+</style>
+
+<style>
+    /* 浮动面板初始状态：隐藏并在右边偏移 */
+    .floating-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 220px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 10px;
+        padding: 1rem;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        opacity: 0;
+        z-index: 9998;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* 显示状态：滑入到正常位置 */
+    .floating-panel.show {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+
+    .floating-panel.left {
+        left: 20px;
+    }
+
+    .floating-panel.right {
+        right: 20px;
+    }
+
+    .floating-panel h5 {
+        margin-bottom: 0.5rem;
+    }
+
+    .floating-panel a.btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function setupPanel(buttonId, panelId) {
+            const btn = document.getElementById(buttonId);
+            const panel = document.getElementById(panelId);
+            if (!btn || !panel) return;
+
+            btn.addEventListener("click", function () {
+                panel.classList.toggle("show");
+            });
+
+            // 点击面板外部关闭
+            document.addEventListener("click", function (e) {
+                if (!panel.contains(e.target) && !btn.contains(e.target)) {
+                    panel.classList.remove("show");
+                }
+            });
+        }
+
+        setupPanel("admin-btn", "admin-panel");
+        setupPanel("user-btn", "user-panel");
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base_1.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">AI 问答模块</h2>
+
+    <!-- 问题输入框和按钮 -->
+    <div class="qa-form d-flex mb-3">
+        <input type="text" id="qa-input" class="form-control me-2" placeholder="请输入你的问题...">
+        <button id="qa-submit" class="btn btn-primary">提问</button>
+    </div>
+
+    <!-- 回答和来源显示区域 -->
+    <div id="qa-response" class="p-3 border rounded bg-light">
+        <p class="text-muted">回答会显示在这里...</p>
+    </div>
+</div>
+
+<!-- 样式 -->
+<style>
+    .qa-form input {
+        flex: 1;
+    }
+
+    .qa-form button {
+        width: 100px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th,
+    td {
+        border: 1px solid #ccc;
+        padding: 6px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #f0f0f0;
+    }
+</style>
+
+<!-- 脚本 -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("qa-input");
+        const btn = document.getElementById("qa-submit");
+        const responseBox = document.getElementById("qa-response");
+
+        btn.addEventListener("click", async function () {
+            const question = input.value.trim();
+            if (!question) return;
+
+            responseBox.innerHTML = "<p>正在查询...</p>";
+
+            try {
+                const res = await fetch("/qa", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question })
+                });
+                const data = await res.json();
+
+                // 构建 provenance 表格，适配你的数据结构
+                let provHtml = "";
+                if (Array.isArray(data.provenance)) {
+                    provHtml += `<table>
+                                <tr><th>ID</th><th>Path</th><th>Score</th></tr>`;
+                    data.provenance.forEach(item => {
+                        provHtml += `<tr>
+                                    <td>${item.id || "-"}</td>
+                                    <td>${item.path ? `<a href="file:///${item.path}" target="_blank">${item.path}</a>` : "-"}</td>
+                                    <td>${item.score !== undefined ? item.score : "-"}</td>
+                                 </tr>`;
+                    });
+                    provHtml += "</table>";
+                } else {
+                    provHtml = `<pre>${JSON.stringify(data.provenance, null, 2)}</pre>`;
+                }
+
+                // 显示问答和来源
+                responseBox.innerHTML = `
+                <p><strong>Q:</strong> ${data.question}</p>
+                <p><strong>A:</strong> ${data.answer}</p>
+                <p><strong>来源:</strong></p>
+                ${provHtml}
+            `;
+
+            } catch (err) {
+                responseBox.innerHTML = "<p style='color:red'>请求失败，请重试。</p>";
+            }
+        });
+    });
+</script>
+
+{% endblock %}

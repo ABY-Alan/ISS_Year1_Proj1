@@ -13,10 +13,10 @@ By bridging knowledge discovery, cognitive system design, and decision automatio
 ## SECTION 3 : PROJECT CONTRIBUTION
 | Official Full Name | Student ID                    | Work Items (Who Did What) |
 |--------------------|-------------------------------|---------------------------|
-| YIN JUNYAO         | A0329165Y                     | • 模块A开发<br>• 文档编写 | 
-| AI BINGYUE         | A1234567B                     | • 前端界面<br>• 测试用例   | 
-| CHEN JUNYUAN       | A1234567C                     | • 数据库设计<br>• API开发  | 
-| LI BOHAO           | A1234567D                     | • 部署配置<br>• 性能优化   | 
+| YIN JUNYAO         | A0329165Y                     | • Index the JSONL catalog in Pinecone and implement RAG retrieval with metadata filters.<br>• Design OpenAI function-calling for intent parsing, tool routing, basic Q&A, and multi-step reasoning. | 
+| AI BINGYUE         | A1234567B                     | • Integrate the agent (tools, retrieval, rule engine) into a cohesive backend service.<br>• Build the web UI for chat and map visualizations, presenting evidence-linked answers.   | 
+| CHEN JUNYUAN       | A1234567C                     | • Derive hotspot maps and zonal statistics from model outputs; export GeoJSON/CSV artifacts.<br>• Assemble a JSONL catalog recording AOI, years, file paths, and summaries for downstream retrieval.  | 
+| LI BOHAO           | A1234567D                     | • Build a Smile Random Forest in Google Earth Engine to predict AGBD over the defined AOI.<br>• Validate and export annual biomass rasters (COG GeoTIFFs) with basic diagnostics.| 
 ## SECTION 4 : VIDEO OF SYSTEM MODELLING & USE CASE DEMO
 
 ## SECTION 5 : USER GUIDE

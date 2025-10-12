@@ -11,12 +11,12 @@ The system further incorporated decision automation and deep learning modules. R
 By bridging knowledge discovery, cognitive system design, and decision automation, this project has contributed to advancing AI-enabled environmental monitoring and carbon management solutions.
 
 ## SECTION 3 : PROJECT CONTRIBUTION
-| Official Full Name | Student ID                    | Work Items (Who Did What) | Email (Optional) |
-|--------------------|-------------------------------|---------------------------|------------------|
-| YIN JUNYAO         | A0329165Y                     | • 模块A开发<br>• 文档编写 | desmond@example.com |
-| AI BINGYUE         | A1234567B                     | • 前端界面<br>• 测试用例   | chang@example.com |
-| CHEN JUNYUAN       | A1234567C                     | • 数据库设计<br>• API开发  | chee@example.com |
-| LI BOHAO           | A1234567D                     | • 部署配置<br>• 性能优化   | ganesh@example.com |
+| Official Full Name | Student ID                    | Work Items (Who Did What) |
+|--------------------|-------------------------------|---------------------------|
+| YIN JUNYAO         | A0329165Y                     | • 模块A开发<br>• 文档编写 | 
+| AI BINGYUE         | A1234567B                     | • 前端界面<br>• 测试用例   | 
+| CHEN JUNYUAN       | A1234567C                     | • 数据库设计<br>• API开发  | 
+| LI BOHAO           | A1234567D                     | • 部署配置<br>• 性能优化   | 
 ## SECTION 4 : VIDEO OF SYSTEM MODELLING & USE CASE DEMO
 
 ## SECTION 5 : USER GUIDE

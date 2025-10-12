@@ -19,6 +19,12 @@ By bridging knowledge discovery, cognitive system design, and decision automatio
 | LI BOHAO           | A0329503H                     | • Build a Smile Random Forest in Google Earth Engine to predict AGBD over the defined AOI.<br>• Validate and export annual biomass rasters (COG GeoTIFFs) with basic diagnostics.| 
 ## SECTION 4 : VIDEO OF SYSTEM MODELLING & USE CASE DEMO
 
+| Resource name | Download Link |
+|---------|----------|
+| High Level System Design |  [Google Drive Download](https://drive.google.com/file/d/1G46w7ZHvXOdrL4Hq4nuVXvVU-oofJ1rw/view?usp=sharing) |
+| Business Promotion |  [Google Drive Download](https://drive.google.com/file/d/1-MPnlRV7p_XOnJB3UEumVNOzus7nLItq/view?usp=sharing) |
+
+
 ## SECTION 5 : USER GUIDE
 <div>
   

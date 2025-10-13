@@ -71,9 +71,6 @@ By bridging knowledge discovery, cognitive system design, and decision automatio
 - Proposal
 - System Functionality Mapping Table
 - Installation and User Guide
-
-## SECTION 7 : MISCELLANEOUS
-<div>
   
 **`Refer to Github Folder: Miscellaneous`**
 

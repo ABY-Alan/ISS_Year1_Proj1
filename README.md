@@ -14,7 +14,7 @@ By bridging knowledge discovery, cognitive system design, and decision automatio
 | Official Full Name | Student ID                    | Work Items (Who Did What) |
 |--------------------|-------------------------------|---------------------------|
 | YIN JUNYAO         | A0329165Y                     | • Index the JSONL catalog in Pinecone and implement RAG retrieval with metadata filters.<br>• Design OpenAI function-calling for intent parsing, tool routing, basic Q&A, and multi-step reasoning. | 
-| AI BINGYUE         | A1234567B                     | • Integrate the agent (tools, retrieval, rule engine) into a cohesive backend service.<br>• Build the web UI for chat and map visualizations, presenting evidence-linked answers.   | 
+| AI BINGYUE         | A0328244E                     | • Integrate the agent (tools, retrieval, rule engine) into a cohesive backend service.<br>• Build the web UI for chat and map visualizations, presenting evidence-linked answers.   | 
 | CHEN JUNYUAN       | A0329396M                     | • Derive hotspot maps and zonal statistics from model outputs; export GeoJSON/CSV artifacts.<br>• Assemble a JSONL catalog recording AOI, years, file paths, and summaries for downstream retrieval.  | 
 | LI BOHAO           | A0329503H                     | • Build a Smile Random Forest in Google Earth Engine to predict AGBD over the defined AOI.<br>• Validate and export annual biomass rasters (COG GeoTIFFs) with basic diagnostics.| 
 ## SECTION 4 : VIDEO OF SYSTEM MODELLING & USE CASE DEMO
